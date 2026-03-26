@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 
 const contacts = [
@@ -9,6 +12,32 @@ const contacts = [
 ];
 
 export default function ContactsPage() {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+
+  function handleSelectContact(e: React.ChangeEvent<HTMLSelectElement>) {
+    const contact = contacts.find((c) => c.id === Number(e.target.value));
+    if (contact) {
+      setName(contact.name);
+      setEmail(contact.email);
+      setPhone(contact.phone);
+    } else {
+      setName("");
+      setEmail("");
+      setPhone("");
+    }
+  }
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    alert(`Nom : ${name}\nEmail : ${email}\nTéléphone : ${phone}`);
+  }
+
+  const inputClass =
+    "w-full rounded-lg border border-zinc-300 bg-white px-4 py-2.5 text-sm text-black outline-none transition-colors focus:border-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50 dark:focus:border-zinc-400";
+  const labelClass = "text-sm font-medium text-zinc-700 dark:text-zinc-300";
+
   return (
     <div className="flex flex-col flex-1 items-center bg-zinc-50 font-sans dark:bg-black">
       <main className="flex flex-1 w-full max-w-3xl flex-col gap-8 py-16 px-16 bg-white dark:bg-black">
@@ -23,21 +52,78 @@ export default function ContactsPage() {
             Retour
           </Link>
         </div>
-        <ul className="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-800">
-          {contacts.map((contact) => (
-            <li key={contact.id} className="flex flex-col gap-1 py-4">
-              <span className="text-lg font-medium text-black dark:text-zinc-50">
-                {contact.name}
-              </span>
-              <span className="text-sm text-zinc-600 dark:text-zinc-400">
-                {contact.email}
-              </span>
-              <span className="text-sm text-zinc-500 dark:text-zinc-500">
-                {contact.phone}
-              </span>
-            </li>
-          ))}
-        </ul>
+
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="contact-select" className={labelClass}>
+              Sélectionner un contact
+            </label>
+            <select
+              id="contact-select"
+              onChange={handleSelectContact}
+              defaultValue=""
+              className={inputClass}
+            >
+              <option value="" disabled>
+                -- Choisir un contact --
+              </option>
+              {contacts.map((contact) => (
+                <option key={contact.id} value={contact.id}>
+                  {contact.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="name" className={labelClass}>
+              Nom
+            </label>
+            <input
+              id="name"
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Nom du contact"
+              className={inputClass}
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="email" className={labelClass}>
+              Email
+            </label>
+            <input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Email du contact"
+              className={inputClass}
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="phone" className={labelClass}>
+              Téléphone
+            </label>
+            <input
+              id="phone"
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="Téléphone du contact"
+              className={inputClass}
+            />
+          </div>
+
+          <button
+            type="submit"
+            className="mt-2 flex h-12 items-center justify-center rounded-full bg-foreground px-5 text-base font-medium text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc]"
+          >
+            Envoyer
+          </button>
+        </form>
       </main>
     </div>
   );
